@@ -1,0 +1,63 @@
+name: Publish npm plugin
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: npm-main
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.repository == 'lz6060788/dsh-plugin-earnings-tracking'
+    runs-on: windows-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      NPM_CONFIG_REGISTRY: https://registry.npmjs.org/
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Check main and select a release version
+        id: release
+        shell: pwsh
+        run: |
+          $head = git ls-remote origin refs/heads/main
+          if ($LASTEXITCODE -ne 0) { throw "Could not verify main" }
+          if (($head -split '\s+')[0] -ne $env:GITHUB_SHA) {
+            Write-Host "A newer main commit exists. Skipping this run."
+            exit 0
+          }
+          node scripts/release-version.mjs
+      - name: Install locked dependencies
+        if: steps.release.outputs.publish == 'true'
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build and test
+        if: steps.release.outputs.publish == 'true'
+        run: npm run verify
+      - name: Check the Windows x64 package
+        if: steps.release.outputs.publish == 'true'
+        run: npm run pack:release
+      - name: Publish the tested archive using npm trusted publishing
+        if: steps.release.outputs.publish == 'true'
+        shell: pwsh
+        run: |
+          npm install --prefix "$env:RUNNER_TEMP/publish-cli" npm@11.21.3 --ignore-scripts --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = (Get-Item ".artifacts/dsh-plugin-earnings-tracking-${{ steps.release.outputs.version }}.tgz").FullName
+          node "$env:RUNNER_TEMP/publish-cli/node_modules/npm/bin/npm-cli.js" publish "$archive" --registry=https://registry.npmjs.org/ --access public --tag latest --provenance --ignore-scripts
+      - name: Verify published version and integrity
+        if: steps.release.outputs.publish == 'true'
+        run: node scripts/check-release.mjs --published

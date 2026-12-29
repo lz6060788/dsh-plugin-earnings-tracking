@@ -2,7 +2,17 @@
   "name": "dsh-plugin-earnings-tracking",
   "version": "0.4.0",
   "description": "A-share earnings research for DeepSeek Harness",
-  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lz6060788/dsh-plugin-earnings-tracking.git"
+  },
+  "homepage": "https://github.com/lz6060788/dsh-plugin-earnings-tracking#readme",
+  "bugs": "https://github.com/lz6060788/dsh-plugin-earnings-tracking/issues",
+  "keywords": ["dsh-plugin", "deepseek-harness", "earnings", "a-shares", "财报"],
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
   "type": "module",
   "main": "./src/adapters/dsh/host.js",
   "exports": {
@@ -29,6 +39,7 @@
     "skills"
   ],
   "scripts": {
+    "pack:release": "node scripts/check-release.mjs",
     "build": "node scripts/build-client.mjs",
     "test": "node --test tests/*.test.mjs",
     "check": "node scripts/check-boundaries.mjs",

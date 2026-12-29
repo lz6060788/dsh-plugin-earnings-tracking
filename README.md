@@ -47,3 +47,11 @@ Windows 若提示文件占用，正常退出 DSH 后安装，再重新打开。�
 - [行业 Skill 示例](skills/bank-pb/SKILL.md)
 
 公开数据来自东方财富财务／公告、腾讯行情和新浪公司新闻备用源。新闻不保证全量覆盖；有正文才作为分析证据。自动估值支持 PE、PB 和已确认输入的行业倍数。DCF、rNPV、SOTP 作为研究方法使用。定时任务需要 DSH 运行，模型使用用户已配置路由。框架倍数是需审阅的假设，不自动把新闻情绪转换成价格。
+
+## 主分支自动发布
+
+推送到 `main` 后，[GitHub Actions](https://github.com/lz6060788/dsh-plugin-earnings-tracking/actions/workflows/publish.yml) 在 Windows x64 上安装锁定依赖、构建、测试并检查压缩包，再通过 npm Trusted Publishing 发布到 [npm](https://www.npmjs.com/package/dsh-plugin-earnings-tracking)。工作流使用 OIDC 获取短期凭据。仓库不需要配置 npm 令牌。
+
+- `package.json` 指定版本下限。它高于 npm 的 `latest` 时，按指定版本发布。否则自动增加线上补丁号。发布只改构建目录，不回写主分支。
+- 工作流串行运行，已被后续提交取代的排队任务会跳过。重新运行当前已发布的提交不会产生新版本。发布后检查 `latest`、归档完整性以及 `releaseCommit`。
+- 若更改仓库名称或工作流文件名，需要同步更新 npm 可信发布设置。升级宿主前请先运行上面的隔离安装测试，再调整兼容范围。
