@@ -1,4 +1,4 @@
-// The 0.2.1-rc.3 public Typert registry contract; no imports from a DSH checkout.
+// The public Typert registry contract; no imports from a DSH checkout.
 import contract from "./contract.cjs";
 export const { methods, descriptors } = contract;
 export function registerRemote(ctx, application) {

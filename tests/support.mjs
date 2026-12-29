@@ -1,3 +1,4 @@
+import manifest from "../package.json" with { type: "json" };
 import { createHash } from "node:crypto";
 import { createResearchService } from "../src/application/service.js";
 export const clone = structuredClone;
@@ -116,6 +117,7 @@ export function fixture({ canAnalyze = false } = {}) {
     list: async () => clone(tasks),
   };
   const app = createResearchService({
+    version: manifest.version,
     repository,
     data,
     model,

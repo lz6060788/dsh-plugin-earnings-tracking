@@ -46,7 +46,7 @@ for (const layer of ["core", "application"]) {
 const manifest = JSON.parse(
   await readFile(resolve(rootPath, "package.json"), "utf8"),
 );
-if (manifest.engines.dsh !== "0.2.1-rc.3")
+if (manifest.engines.dsh !== "0.4.0-rc.1")
   throw new Error(
     "Update the verified compatibility matrix before expanding engines.dsh",
   );

@@ -1,4 +1,5 @@
 """Create a runtime-only colleague handoff from the verified release, without personal artifacts."""
+from datetime import date
 import hashlib
 import html
 import io
@@ -10,7 +11,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
-STAMP = "20261107"
+STAMP = date.today().strftime("%Y%m%d")
 BASE = f"dsh-earnings-tracking-{VERSION}-windows-x64"
 SOURCE = ROOT / ".artifacts" / f"dsh-plugin-earnings-tracking-{VERSION}.tgz"
 TARGET = ROOT / "release" / f"{BASE}-{STAMP}"
@@ -90,7 +91,7 @@ def main():
     archive=TARGET.with_name(TARGET.name+'.zip')
     with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
         for name in sorted(expected|{'SHA256SUMS.txt'}):z.write(TARGET/name,f'{TARGET.name}/{name}')
-    audit={'version':VERSION,'platform':'win32-x64','hostVersion':'0.2.1-rc.3','sourceSha256':source_sha,'packageSha256':sha(package.read_bytes()),'zipSha256':sha(archive.read_bytes()),'packageFiles':len(kept),'files':sorted(expected|{'SHA256SUMS.txt'}),'archive':str(archive),'package':str(package),'bytes':archive.stat().st_size,'runtimeMatchesVerifiedRelease':True,'containsPersonalArtifacts':False}
+    audit={'version':VERSION,'platform':'win32-x64','hostVersion':json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))['engines']['dsh'],'sourceSha256':source_sha,'packageSha256':sha(package.read_bytes()),'zipSha256':sha(archive.read_bytes()),'packageFiles':len(kept),'files':sorted(expected|{'SHA256SUMS.txt'}),'archive':str(archive),'package':str(package),'bytes':archive.stat().st_size,'runtimeMatchesVerifiedRelease':True,'containsPersonalArtifacts':False}
     (ROOT/'.artifacts/distribution-audit.json').write_text(json.dumps(audit,ensure_ascii=False,indent=2),encoding='utf-8')
     print(json.dumps(audit,ensure_ascii=False,indent=2))
 

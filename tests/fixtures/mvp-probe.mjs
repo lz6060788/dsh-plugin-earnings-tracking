@@ -1,3 +1,4 @@
+import { executeTool } from "./execute-tool.mjs";
 import { writeFile } from "node:fs/promises";
 export const name = "earnings-mvp-probe";
 export const inject = ["tools", "earnings"];
@@ -6,7 +7,7 @@ export async function apply(ctx) {
   if (!output) throw new Error("probe output required");
   const checks = [];
   try {
-    const status = await ctx.tools.execute({
+    const status = await executeTool(ctx, {
       name: "earnings_status",
       arguments: {},
       callId: "mvp-status",

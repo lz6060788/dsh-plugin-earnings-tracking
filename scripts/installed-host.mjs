@@ -36,10 +36,10 @@ function run(args) {
     p.on("close", (code) => (code ? no(new Error(out)) : ok(out)));
   });
 }
-const version = (await run(["--version"])).trim();
-if (version !== "0.2.1-rc.3")
-  throw new Error(`Unverified DSH version ${version}`);
 const manifest = JSON.parse(await readFile("package.json", "utf8"));
+const version = (await run(["--version"])).trim();
+if (version !== manifest.engines.dsh)
+  throw new Error(`Unverified DSH version ${version}`);
 console.log(
   await run([
     "plugin",

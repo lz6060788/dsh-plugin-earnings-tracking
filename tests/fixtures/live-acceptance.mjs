@@ -1,3 +1,4 @@
+import { executeTool } from "./execute-tool.mjs";
 import { writeFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 export const name = "earnings-live-acceptance";
@@ -20,7 +21,7 @@ export function apply(ctx) {
   const run = (async () => {
     try {
       await save({ stage: "public-data" });
-      let added = await ctx.tools.execute({
+      let added = await executeTool(ctx, {
         name: "earnings_add",
         arguments: { code: "600036" },
         callId: "live-add",
@@ -28,7 +29,7 @@ export function apply(ctx) {
       });
       if (added.isError) throw new Error(JSON.stringify(added));
       if (added.value.existing)
-        added = await ctx.tools.execute({
+        added = await executeTool(ctx, {
           name: "earnings_refresh",
           arguments: { id: "600036.SH", kind: "all" },
           callId: "live-refresh",

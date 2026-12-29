@@ -1,3 +1,4 @@
+import manifest from "../../../package.json" with { type: "json" };
 import { randomUUID, createHash } from "node:crypto";
 import { createResearchService } from "../../application/service.js";
 import { registerTools } from "./tools.js";
@@ -8,7 +9,7 @@ import { createScheduler } from "./schedule-adapter.js";
 import { PublicData } from "../public-data.js";
 
 export const name = "earnings-tracking";
-// storageDomain is the public readiness token in rc.3; the facility is accessed on storage.domain.
+// storageDomain is the public readiness token in DSH; the facility is accessed on storage.domain.
 export const inject = ["tools", "storage", "storageDomain", "typert"];
 
 /** Register effects in the plugin lifetime; unloading releases every contribution. */
@@ -16,6 +17,7 @@ export async function apply(ctx) {
   const repository = await openRepository(ctx);
   const scheduler = createScheduler(ctx);
   const research = createResearchService({
+    version: manifest.version,
     repository,
     data: new PublicData(),
     model: createModel(ctx),

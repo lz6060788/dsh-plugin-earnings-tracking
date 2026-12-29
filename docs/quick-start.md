@@ -1,38 +1,33 @@
 # DSH 财报研究插件 · 简易使用说明
 
-插件版本：0.3.0　｜　分发日期：2026-11-07
+插件版本：0.4.0
 
 用于持续研究 A 股公司：把财报、新闻、研究判断、估值和后续验证放在同一份本地档案中。
 
 ## 1. 安装前准备
 
-- **适用环境：Windows x64、DSH 0.2.1-rc.3。** 请先安装 DSH 并至少打开一次，让它建立桌面配置。其他系统或 DSH 版本尚未验证，不能直接视为兼容。
+- **适用环境：Windows x64、DSH 0.4.0-rc.1。** 请先安装 DSH 并至少打开一次，让它建立桌面配置。其他系统或 DSH 版本尚未验证，不能直接视为兼容。
 - 不需要自行安装 Node.js、npm 或 Python。安装包已包含插件运行依赖，安装时可离线。
 - 获取财报、行情、新闻，以及调用模型时需要联网。请先在 DSH 中配置并选好可用模型；插件使用该模型进行解读和讨论，费用遵循你自己的模型服务配置。
 - 本包不包含其他人的公司档案、对话、账号、API Key 或定时任务。每位使用者独立建立自己的研究档案。
 
-## 2. 安装（约 3 分钟）
+## 2. 安装或升级
 
-1. **把收到的 ZIP 完整解压到一个固定目录**，不要在压缩包内直接运行。保留其中的 `.tgz` 文件，不需要继续解压它；今后修复或升级可能会使用这个文件。
-2. 如果 DSH 正在运行，从它的 **「应用 → 退出」** 完整退出，释放插件文件。
-3. 在解压后的文件夹中打开 **PowerShell**。Windows 11 可右键空白处选择「在终端中打开」，确认当前标签页使用 PowerShell。
-4. 复制下面整段命令。提示时输入 DSH 的安装目录，也就是包含 `DeepSeek Harness.exe` 的文件夹。可从 DSH 快捷方式的「属性 → 目标」查看位置，只填文件夹路径。
+首次使用先启动一次 DSH。升级前建议从「历史」导出档案备份。通过「应用 → 退出」完整退出 DSH 后，打开 PowerShell。输入含 `DeepSeek Harness.exe` 的安装目录。
 
 ```powershell
-& {
 $dshFolder = (Read-Host '请输入 DSH 安装目录').Trim('"')
 $dshCli = Join-Path $dshFolder 'resources\runtime\cli\bin\dsh.cmd'
-$pluginFile = Join-Path (Get-Location) 'dsh-plugin-earnings-tracking-0.3.0.tgz'
-if (!(Test-Path -LiteralPath $dshCli -PathType Leaf)) { throw '未找到 DSH 命令，请检查安装目录。' }
-if (!(Test-Path -LiteralPath $pluginFile -PathType Leaf)) { throw '请在解压后的安装包文件夹中打开 PowerShell。' }
-$dshVersion = (& $dshCli --version | Out-String).Trim()
-if ($LASTEXITCODE -ne 0 -or $dshVersion -ne '0.2.1-rc.3') { throw "本包仅验证 DSH 0.2.1-rc.3，当前为：$dshVersion" }
-& $dshCli plugin --profile desktop add $pluginFile --offline --ignore-scripts
-if ($LASTEXITCODE -ne 0) { throw '安装未成功，请保留终端错误信息。' }
-}
+& $dshCli plugin --profile desktop add dsh-plugin-earnings-tracking@0.4.0 --registry=https://registry.npmjs.org/ --ignore-scripts
 ```
 
-5. 安装命令成功结束后重新打开 DSH。在左侧点击 **「财报研究」**；追踪首页底部应显示 **DSH Research / 0.3.0**。
+离线安装时，在已下载的插件包所在目录中，用以下命令替换上面的最后一行。
+
+```powershell
+& $dshCli plugin --profile desktop add (Resolve-Path '.\dsh-plugin-earnings-tracking-0.4.0.tgz').Path --offline --ignore-scripts
+```
+
+重新打开 DSH，进入「财报研究」，核对首页版本及原有公司。若仍使用 DSH 0.2.1-rc.3，请继续使用插件 0.3.0。
 
 ## 3. 第一次使用
 
@@ -65,7 +60,7 @@ if ($LASTEXITCODE -ne 0) { throw '安装未成功，请保留终端错误信息�
 - 「讨论招商银行的 ROE 是否企稳，下季度应该重点关注哪些变化？」
 - 「为当前行业估值 Skill 增加资本充足率和风险抵补的考虑，保留现有倍数，先生成修订提案。」
 
-**导入自己的 Skill：** 打开「估值 Skill」，选择 `SKILL.md` 文件或粘贴内容，再点击「生成导入提案」。可从随包的 `技能模板` 文件夹复制并修改。停用 Skill 后当前情景估值暂停，历史方法仍保留。Skill 用于提供研究方法，不运行其中的脚本。
+**导入自己的 Skill：** 打开「估值 Skill」，选择 `SKILL.md` 文件或粘贴内容，再点击「生成导入提案」。可从插件的 `skills/` 目录复制并修改。停用 Skill 后当前情景估值暂停，历史方法仍保留。Skill 用于提供研究方法，不运行其中的脚本。
 
 ## 5. 日常使用与常见问题
 
@@ -77,15 +72,7 @@ if ($LASTEXITCODE -ne 0) { throw '安装未成功，请保留终端错误信息�
 - **安装提示文件占用／EPERM：** 完整退出 DSH 后重试；不要只关闭插件面板。
 - **升级提示 ERR_PNPM_UNEXPECTED_STORE：** 现有桌面配置曾使用自定义依赖目录。按错误信息中的原 store 路径，在安装命令末尾加 `--store-dir '原目录'` 后重试。例如原路径以 `pnpm-store\v11` 结尾，应填写其上级目录 `pnpm-store`。
 - **安装提示先初始化桌面配置：** 先正常打开一次 DSH，再从「应用 → 退出」退出，然后重新执行安装命令。
-- **安装成功但找不到面板：** 完整重启 DSH，检查版本是否为 0.2.1-rc.3，并确认安装命令使用的是 `--profile desktop`。
+- **安装成功但找不到面板：** 完整重启 DSH，检查版本是否为 0.4.0-rc.1，并确认安装命令使用的是 `--profile desktop`。
 - **升级与卸载：** 升级前先在「历史」导出档案。卸载前先在「追踪任务」关掉本插件的计划；单纯移除插件不会替你清理既有宿主计划。
 
 覆盖 A 股。PE/PB 可使用档案财务和行情。正常化 PE、P/EV（寿险）、P/NAV、EV/EBITDA 和 EV/Sales 使用已确认且注明日期和来源的每股基准；企业价值倍数另扣每股净索偿。DCF、rNPV、SOTP 提供研究流程，暂不自动计算区间。估值区间来自所选 Skill 与情景假设，利好／利空标签属于可修订的研究判断。
-
-## 6. 包内文件
-
-- `dsh-plugin-earnings-tracking-0.3.0.tgz`：交给 DSH 安装的插件及运行依赖。
-- `使用说明.html`：双击即可在浏览器阅读本说明，无需联网。
-- `使用说明.md`：同一说明的文本版本。
-- `技能模板/`：各行业可导入的 `SKILL.md`。
-- `SHA256SUMS.txt`：文件校验值，便于检查传输是否完整。

@@ -1,8 +1,9 @@
+import { executeTool } from "./execute-tool.mjs";
 import { writeFile } from "node:fs/promises";
 
 // Mounted only by the isolated installed-runtime test; never distributed in the plugin.
 export const name = "earnings-integration-probe";
-export const inject = ["tools"];
+export const inject = ["tools", "earnings"];
 export function apply(ctx) {
   const resultPath = process.env.EARNINGS_PROBE_RESULT;
   if (!resultPath)
@@ -12,12 +13,8 @@ export function apply(ctx) {
   ctx.effect(() => {
     const run = async () => {
       if (stopped) return;
-      if (!ctx.tools.get("earnings_status")) {
-        timer = setTimeout(run, 100);
-        return;
-      }
       try {
-        const outcome = await ctx.tools.execute({
+        const outcome = await executeTool(ctx, {
           name: "earnings_status",
           arguments: {},
           callId: "earnings-installed-probe",

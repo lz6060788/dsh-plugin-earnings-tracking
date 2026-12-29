@@ -20,9 +20,9 @@ for (const [name, schema] of Object.entries({
     `contracts/${name}.v2.schema.json`,
     JSON.stringify(z.toJSONSchema(schema), null, 2) + "\n",
   );
-for (const [i, t] of templates().entries()) {
-  const path = `skills/${i === 0 ? "bank-pb" : "profitable-pe"}`;
+for (const t of templates()) {
+  const path = `skills/${t.slug}`;
   await mkdir(path, { recursive: true });
-  await writeFile(`${path}/SKILL.md`, t.markdown);
+  await writeFile(`${path}/SKILL.md`, t.markdown + "\n");
 }
 console.log("Published v2 JSON Schemas and importable industry Skills");
