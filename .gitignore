@@ -1,0 +1,14 @@
+node_modules/
+.artifacts/
+dist/
+*.tgz
+.env
+.env.*
+!.env.example
+.office/
+release/
+.npmrc
+docs/images/
+docs/acceptance-*.md
+docs/distribution-*.md
+docs/product-design.md

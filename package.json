@@ -1,0 +1,64 @@
+{
+  "name": "dsh-plugin-earnings-tracking",
+  "version": "0.3.0",
+  "description": "A-share earnings research for DeepSeek Harness",
+  "private": true,
+  "type": "module",
+  "main": "./src/adapters/dsh/host.js",
+  "exports": {
+    ".": "./src/adapters/dsh/host.js",
+    "./client": "./dist/client.js",
+    "./package.json": "./package.json"
+  },
+  "engines": {
+    "node": ">=22.19.0",
+    "dsh": "0.2.1-rc.3"
+  },
+  "files": [
+    "src/core",
+    "src/application",
+    "src/adapters",
+    "dist",
+    "cordis.patch.yml",
+    "README.md",
+    "docs",
+    "contracts",
+    "skills"
+  ],
+  "scripts": {
+    "build": "node scripts/build-client.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node scripts/check-boundaries.mjs",
+    "verify": "npm run contracts && npm run build && npm run check && npm test",
+    "pack:local": "npm run build && npm pack --ignore-scripts --pack-destination .artifacts",
+    "contracts": "node scripts/export-contracts.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-api-remotes"
+      ]
+    }
+  },
+  "dependencies": {
+    "pdfjs-dist": "6.4.299",
+    "zod": "4.1.13"
+  },
+  "bundleDependencies": [
+    "pdfjs-dist",
+    "zod"
+  ],
+  "devDependencies": {
+    "echarts": "6.0.0",
+    "esbuild": "0.25.12",
+    "prettier": "3.9.10"
+  }
+}

@@ -1,0 +1,3 @@
+- insert:
+    - id: earnings-mvp-probe
+      name: ../../tests/fixtures/mvp-probe.mjs

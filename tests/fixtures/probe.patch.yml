@@ -1,0 +1,3 @@
+- insert:
+    - id: earnings-integration-probe
+      name: ../../tests/fixtures/dsh-probe.mjs

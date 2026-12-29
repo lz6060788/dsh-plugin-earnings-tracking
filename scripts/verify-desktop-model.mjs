@@ -1,0 +1,14 @@
+import {readFile,writeFile} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+const path=process.argv[2];if(!path)throw new Error('Pass the owned company record path');
+const {record:c}=JSON.parse(await readFile(path,'utf8'));
+const p=c.proposals.findLast(p=>p.origin==='discussion'&&p.change.skill?.definition.version==='1.1.0');
+assert.ok(p,'No real discussion Skill proposal');
+assert.equal(p.status,'pending_confirmation');
+assert.equal(p.baseRevision,c.revision);
+assert.deepEqual(p.change.skill.definition.framework.scenarios,c.framework.scenarios);
+assert.equal(p.change.skill.definition.framework.model,c.framework.model);
+assert.equal(p.change.skill.definition.framework.horizonMonths,c.framework.horizonMonths);
+assert.notEqual(c.activeSkillId,p.change.skill.id);
+const result={at:new Date().toISOString(),schemaVersion:c.schemaVersion,researchRevision:c.revision,skillDiscussion:{model:c.discussions.find(d=>d.proposalId===p.id)?.model,status:p.status,proposedVersion:p.change.skill.definition.version,existingMultiplesPreserved:true,notAutoApplied:true},reports:c.reports.length,revisions:c.revisions.length};
+await writeFile('.artifacts/desktop-model-acceptance.json',JSON.stringify(result,null,2));console.log(JSON.stringify(result));

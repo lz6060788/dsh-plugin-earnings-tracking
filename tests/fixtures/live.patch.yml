@@ -1,0 +1,3 @@
+- insert:
+    - id: earnings-live-acceptance
+      name: ../../tests/fixtures/live-acceptance.mjs

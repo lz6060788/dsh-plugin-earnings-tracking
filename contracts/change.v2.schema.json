@@ -1,0 +1,245 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "framework": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "string",
+          "enum": [
+            "PE",
+            "PB",
+            "正常化PE",
+            "P/EV",
+            "P/NAV",
+            "EV/EBITDA",
+            "EV/Sales"
+          ]
+        },
+        "input": {
+          "type": "object",
+          "properties": {
+            "perShare": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "asOf": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "bridgePerShare": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "perShare",
+            "asOf",
+            "source"
+          ],
+          "additionalProperties": false
+        },
+        "basis": {
+          "type": "string"
+        },
+        "horizonMonths": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60
+        },
+        "assumptions": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "scenarios": {
+          "minItems": 3,
+          "maxItems": 3,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "enum": [
+                  "悲观",
+                  "合理",
+                  "乐观"
+                ]
+              },
+              "low": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1000
+              },
+              "mid": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1000
+              },
+              "high": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "name",
+              "low",
+              "mid",
+              "high"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "model",
+        "horizonMonths",
+        "assumptions",
+        "scenarios"
+      ],
+      "additionalProperties": false
+    },
+    "theses": {
+      "maxItems": 12,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "watchFor": {
+            "default": "",
+            "type": "string",
+            "maxLength": 400
+          }
+        },
+        "required": [
+          "text",
+          "watchFor"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "skill": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "const": "import"
+            },
+            "definition": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "industry": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "version": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "model": {
+                  "type": "string",
+                  "enum": [
+                    "PE",
+                    "PB",
+                    "正常化PE",
+                    "P/EV",
+                    "P/NAV",
+                    "EV/EBITDA",
+                    "EV/Sales",
+                    "DCF",
+                    "rNPV",
+                    "SOTP"
+                  ]
+                },
+                "instructions": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 16000
+                },
+                "framework": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {}
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "industry",
+                "version",
+                "model",
+                "instructions",
+                "framework"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "action",
+            "definition"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "activate",
+                "disable"
+              ]
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "required": [
+            "action",
+            "id"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "additionalProperties": false
+}
